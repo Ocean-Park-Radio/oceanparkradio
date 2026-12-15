@@ -1,71 +1,321 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ocean Park Radio - Radio online desde Ocean Park, Uruguay. Escuchanos en vivo.">
-  <meta name="theme-color" content="#07111f">
-  <title>Ocean Park Radio | En Vivo</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Park Radio | En vivo</title>
+<meta name="description" content="Ocean Park Radio, radio online desde Ocean Park, Maldonado, Uruguay. Escuchá la señal en vivo desde cualquier lugar.">
+<meta name="theme-color" content="#06303a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{--sea:#06303a;--deep:#03202a;--foam:#e9f6f2;--sand:#f3e6cf;--coral:#ff6b4a;--sun:#ffb347;--teal:#2bc4b4;--ink:#0d2a30}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--deep);color:var(--foam);font:16px/1.6 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,"DM Sans",sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark">OP</div>
-      <div>
-        <div class="brand-name">Ocean Park</div>
-        <div class="brand-sub">RADIO</div>
-      </div>
+
+<!-- NAV -->
+<style>
+nav{position:sticky;top:0;z-index:20;background:rgba(3,32,42,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(233,246,242,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,var(--sun),var(--coral));display:grid;place-items:center;flex:none}
+.brand b{font-family:Unbounded,sans-serif;font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;font-size:12px;opacity:.65;margin-top:-2px}
+.links{display:flex;gap:28px;align-items:center}
+.links a{text-decoration:none;opacity:.8;font-weight:500}
+.links a:hover{opacity:1}
+.live{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:rgba(255,107,74,.14);color:#ffb6a5;font-size:14px;font-weight:700;text-decoration:none}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--coral);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,74,.7)}100%{box-shadow:0 0 0 10px rgba(255,107,74,0)}}
+@media(max-width:720px){.links a:not(.live){display:none}}
+</style>
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#inicio" aria-label="Ocean Park Radio, inicio">
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#03202a" stroke-width="2.4" stroke-linecap="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="12" cy="7" r="3.2"/></svg></span>
+      <span><b>Ocean Park</b><small>Radio · Maldonado</small></span>
+    </a>
+    <div class="links">
+      <a href="#nosotros">La radio</a>
+      <a href="#escuchar">Cómo escuchar</a>
+      <a class="live" href="#inicio"><i></i>En vivo</a>
     </div>
-    <a class="live-badge" href="#player"><span></span> EN VIVO</a>
-  </header>
+  </div>
+</nav>
 
-  <main>
-    <section class="hero">
-      <div class="hero-content">
-        <p class="eyebrow">📻 RADIO ONLINE · URUGUAY</p>
-        <h1>Ocean Park<br><em>Radio</em></h1>
-        <p class="lead">Tu música, tu lugar, tu radio.</p>
+<!-- HERO + PLAYER -->
+<style>
+.hero{position:relative;overflow:hidden;background:linear-gradient(180deg,#0b3d4a 0%,#145565 38%,#f08a5d 72%,#ffb347 100%);min-height:min(92vh,860px);display:flex;flex-direction:column}
+.sky{position:absolute;inset:0;pointer-events:none}
+.sun{position:absolute;left:50%;bottom:22%;width:clamp(220px,34vw,420px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff3c4 0%,#ffd27a 40%,#ff8a5c 75%,rgba(255,107,74,0) 76%);filter:drop-shadow(0 0 60px rgba(255,190,110,.55))}
+.waves{position:absolute;left:0;right:0;bottom:0;height:34%}
+.waves svg{position:absolute;bottom:0;left:0;width:200%;height:100%}
+.w1{animation:drift 18s linear infinite}
+.w2{animation:drift 12s linear infinite reverse;opacity:.9}
+.w3{animation:drift 8s linear infinite}
+@keyframes drift{to{transform:translateX(-50%)}}
+.hero .wrap{position:relative;z-index:2;flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;padding-top:56px;padding-bottom:180px}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--sand);background:rgba(3,32,42,.35);padding:6px 12px;border-radius:99px}
+.hero h1{font-size:clamp(40px,6.4vw,84px);font-weight:700;letter-spacing:-.03em;margin:18px 0 18px;color:#fff;text-shadow:0 2px 30px rgba(3,32,42,.25)}
+.hero p.lead{font-size:clamp(17px,1.6vw,20px);max-width:30em;margin:0;color:#fdf3e4}
+.player{background:rgba(3,32,42,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);border-radius:28px;padding:28px;box-shadow:0 30px 80px rgba(3,20,28,.45)}
+.ptop{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:700;color:#ffcbb9}
+.ptop .dot{width:9px;height:9px;border-radius:50%;background:#6b8a90}
+.player.on .ptop .dot{background:var(--coral);animation:pulse 1.6s infinite}
+.player h2{font-size:24px;margin:12px 0 4px}
+.status{margin:0;color:#b9d6d2;font-size:15px;min-height:1.6em}
+.stage{display:flex;align-items:center;gap:22px;margin:24px 0}
+.play{position:relative;flex:none;width:96px;height:96px;border-radius:50%;border:0;background:linear-gradient(150deg,var(--sun),var(--coral));color:var(--deep);display:grid;place-items:center;box-shadow:0 12px 30px rgba(255,107,74,.45);transition:transform .2s}
+.play:hover{transform:scale(1.05)}
+.play:active{transform:scale(.97)}
+.play svg{width:38px;height:38px}
+.play .ring{position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(255,179,71,.5);opacity:0}
+.player.on .play .ring{animation:ring 2s infinite}
+@keyframes ring{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.player.loading .play svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.eq{flex:1;display:flex;align-items:flex-end;gap:5px;height:64px}
+.eq span{flex:1;height:12%;border-radius:4px;background:linear-gradient(180deg,var(--sun),var(--teal));transition:height .3s}
+.player.on .eq span{animation:eq 1s ease-in-out infinite alternate}
+@keyframes eq{0%{height:15%}100%{height:100%}}
+.ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:14px;font-weight:700;font-size:16px;border:0;transition:background .2s,opacity .2s}
+.btn svg{width:18px;height:18px}
+.b-listen{background:var(--foam);color:var(--deep)}
+.b-listen:hover{background:#fff}
+.b-stop{background:rgba(255,255,255,.08);color:var(--foam);border:1px solid rgba(255,255,255,.18)}
+.b-stop:hover{background:rgba(255,255,255,.15)}
+.btn:disabled{opacity:.4;cursor:default}
+.vol{display:flex;align-items:center;gap:10px;margin-left:auto;flex:1 1 150px;max-width:220px}
+.mute{width:44px;height:44px;border-radius:12px;border:0;background:transparent;color:var(--foam);display:grid;place-items:center;flex:none}
+.mute:hover{background:rgba(255,255,255,.08)}
+.mute svg{width:22px;height:22px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--sun) var(--v,80%),rgba(255,255,255,.18) var(--v,80%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:0}
+.meta{display:flex;justify-content:space-between;gap:12px;margin-top:20px;padding-top:16px;border-top:1px solid rgba(255,255,255,.1);font-size:14px;color:#9fc1bd}
+.meta b{color:var(--foam);font-variant-numeric:tabular-nums}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:40px;gap:32px;padding-bottom:150px}.hero{min-height:auto}}
+@media(max-width:480px){.player{padding:22px;border-radius:22px}.play{width:80px;height:80px}.vol{margin-left:0;max-width:none}}
+</style>
+<header class="hero" id="inicio">
+  <div class="sky" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="waves">
+      <svg class="w1" viewBox="0 0 2880 300" preserveAspectRatio="none"><path fill="#1d7a86" d="M0 90c240 0 240-60 480-60s240 60 480 60 240-60 480-60 240 60 480 60 240-60 480-60 240 60 480 60v210H0z"/></svg>
+      <svg class="w2" viewBox="0 0 2880 300" preserveAspectRatio="none"><path fill="#0f5664" d="M0 150c180 0 180-50 360-50s180 50 360 50 180-50 360-50 180 50 360 50 180-50 360-50 180 50 360 50 180-50 360-50 180 50 360 50v150H0z"/></svg>
+      <svg class="w3" viewBox="0 0 2880 300" preserveAspectRatio="none"><path fill="#03202a" d="M0 210c240 0 240-40 480-40s240 40 480 40 240-40 480-40 240 40 480 40 240-40 480-40 240 40 480 40v90H0z"/></svg>
+    </div>
+  </div>
+  <div class="wrap">
+    <div>
+      <span class="kicker"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><circle cx="12" cy="12" r="2"/></svg>Radio online desde Uruguay</span>
+      <h1>Ocean Park Radio</h1>
+      <p class="lead">Tu música, tu lugar, tu radio. Música, compañía y buena energía desde la costa de Maldonado, estés donde estés.</p>
+    </div>
 
-        <div class="player-card" id="player">
-          <div class="cover">
-            <div class="vinyl"><div class="vinyl-center">OP</div></div>
-          </div>
-          <div class="player-info">
-            <div class="onair"><span class="pulse"></span> TRANSMITIENDO AHORA</div>
-            <h2>Ocean Park Radio</h2>
-            <p>Escuchá nuestra señal en vivo desde cualquier lugar.</p>
-            <audio id="radioPlayer" controls preload="none">
-              <source src="https://servidor37-1.brlogic.com:7120/live" type="audio/mpeg">
-              Tu navegador no puede reproducir audio HTML5.
-            </audio>
-            <button class="listen-btn" id="listenBtn" type="button">▶ Escuchar en vivo</button>
-            <p class="status" id="status">Listo para reproducir</p>
-          </div>
+    <section class="player" id="player" aria-label="Reproductor en vivo">
+      <div class="ptop"><span class="dot"></span><span id="ptag">Señal en vivo</span></div>
+      <h2>Ocean Park Radio</h2>
+      <p class="status" id="status" role="status" aria-live="polite">Listo para escuchar</p>
+
+      <div class="stage">
+        <button class="play" id="toggle" aria-label="Escuchar en vivo">
+          <span class="ring"></span>
+          <svg id="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+        </button>
+        <div class="eq" id="eq" aria-hidden="true"></div>
+      </div>
+
+      <div class="ctrls">
+        <button class="btn b-listen" id="listen"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Escuchar</button>
+        <button class="btn b-stop" id="stop" disabled><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Detener</button>
+        <div class="vol">
+          <button class="mute" id="mute" aria-label="Silenciar"><svg id="vico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
+          <input type="range" id="volume" min="0" max="100" value="80" aria-label="Volumen">
         </div>
       </div>
+
+      <div class="meta"><span>Escuchando hace <b id="timer">00:00</b></span><span>Ocean Park · Maldonado</span></div>
+      <audio id="audio" preload="none"></audio>
     </section>
+  </div>
+</header>
 
-    <section class="about">
-      <div>
-        <p class="eyebrow">OCEAN PARK · MALDONADO</p>
-        <h2>Una radio para acompañarte.</h2>
-      </div>
-      <p>Ocean Park Radio nace para compartir música, compañía y buena energía. Sintonizanos online estés donde estés.</p>
-    </section>
+<!-- ABOUT -->
+<style>
+.about{background:var(--deep);padding:clamp(64px,9vw,120px) 0}
+.about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,80px);align-items:center}
+.about h2{font-size:clamp(32px,4.2vw,52px);letter-spacing:-.02em;color:#fff}
+.about h2 span{color:var(--sun)}
+.about p{font-size:17px;color:#bcd6d2;max-width:36em;margin:0 0 16px}
+.place{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/3;background:linear-gradient(180deg,#f7c58b 0%,#f39a6a 45%,#1d7a86 46%,#0b3d4a 100%)}
+.place svg{position:absolute;inset:0;width:100%;height:100%}
+.place figcaption{position:absolute;left:20px;bottom:18px;font-weight:700;font-size:14px;color:var(--sand);background:rgba(3,32,42,.55);padding:6px 12px;border-radius:99px}
+@media(max-width:820px){.about .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="about" id="nosotros">
+  <div class="wrap">
+    <div>
+      <h2>Una radio para <span>acompañarte</span>.</h2>
+      <p style="margin-top:24px">Ocean Park Radio nace en Ocean Park, Maldonado, para compartir música, compañía y buena energía con la gente de la costa y con quienes la llevan consigo.</p>
+      <p>Sintonizanos online desde la playa, el trabajo o el otro lado del mundo: la señal está siempre al aire.</p>
+    </div>
+    <figure class="place" style="margin:0" aria-label="Ilustración de la costa de Ocean Park">
+      <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="290" cy="128" r="46" fill="#ffe2a0"/>
+        <path d="M0 140h400v20H0z" fill="#f39a6a" opacity=".0"/>
+        <path d="M0 160c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8 40-8 80-8v148H0z" fill="#1d7a86"/>
+        <path d="M0 200c50 0 50-10 100-10s50 10 100 10 50-10 100-10 50 10 100 10v100H0z" fill="#0f5664"/>
+        <path d="M0 250c60-10 140-22 220-14s130 20 180 10v54H0z" fill="#f3e6cf"/>
+        <path d="M60 252c2-30 4-56 14-82" stroke="#5b3a29" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M74 170c-18-6-36 0-46 10M74 170c-6-16-22-24-38-22M74 170c14-14 34-14 46-6M74 170c16 2 28 14 30 28M74 170c0-18 10-30 24-34" stroke="#0b3d4a" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M150 120l10-4 10 4M180 104l8-3 8 3" stroke="#0b3d4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <figcaption>Ocean Park · Maldonado</figcaption>
+    </figure>
+  </div>
+</section>
 
-    <section class="features">
-      <article><span>🎧</span><h3>Escuchá online</h3><p>Reproducí nuestra señal directamente desde la web.</p></article>
-      <article><span>🌊</span><h3>Desde Ocean Park</h3><p>Una radio con identidad de la costa de Maldonado.</p></article>
-      <article><span>📱</span><h3>En cualquier dispositivo</h3><p>Celular, tablet, notebook o computadora.</p></article>
-    </section>
-  </main>
+<!-- HOW TO LISTEN -->
+<style>
+.how{background:var(--sand);color:var(--ink);padding:clamp(64px,9vw,110px) 0}
+.how h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.02em;max-width:16em}
+.how .intro{font-size:17px;max-width:38em;margin:16px 0 44px;color:#3d5559}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:#fffaf1;border-radius:24px;padding:28px}
+.card .ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:20px;color:#fff}
+.card h3{font-size:19px;margin-bottom:10px}
+.card p{margin:0;color:#4a6064}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="how" id="escuchar">
+  <div class="wrap">
+    <h2>Escuchanos donde estés</h2>
+    <p class="intro">No hace falta instalar nada. Tocá “Escuchar” y la señal en vivo empieza a sonar en tu navegador.</p>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
 
-  <footer>
-    <div><strong>Ocean Park Radio</strong><br><span>Radio online · Ocean Park, Maldonado, Uruguay*</span></div>
-    <div class="footer-right">© <span id="year"></span> Ocean Park Radio</div>
-  </footer>
+<!-- FOOTER -->
+<style>
+footer{background:var(--deep);padding:48px 0 36px;border-top:1px solid rgba(233,246,242,.08)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+footer p{margin:0;color:#8fb0ac;font-size:15px}
+.ftop{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;background:linear-gradient(150deg,var(--sun),var(--coral));color:var(--deep);font-weight:700;text-decoration:none}
+</style>
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#inicio">
+      <span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#03202a" stroke-width="2.4" stroke-linecap="round"><path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="12" cy="7" r="3.2"/></svg></span>
+      <span><b>Ocean Park Radio</b><small>Radio online · Ocean Park, Maldonado, Uruguay</small></span>
+    </a>
+    <a class="ftop" href="#inicio">Volver al reproductor</a>
+    <p style="flex-basis:100%">© <span id="yr">2026</span> Ocean Park Radio</p>
+  </div>
+</footer>
 
-  <script src="script.js"></script>
+<script>
+{
+  const STREAM = 'https://servidor37-1.brlogic.com:7120/live';
+  const $ = id => document.getElementById(id);
+  const audio = $('audio'), player = $('player'), status = $('status');
+  const PLAY = '<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>';
+  const STOP = '<rect x="6" y="6" width="12" height="12" rx="2.5"/>';
+  const LOAD = '<path d="M12 3a9 9 0 1 0 9 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>';
+
+  // tarjetas
+  const cards = [
+    {c:'#ff6b4a', t:'Escuchá online', d:'Reproducí la señal en vivo directamente desde la web, con un solo toque.', i:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>'},
+    {c:'#1d7a86', t:'Desde Ocean Park', d:'Una radio con la identidad de la costa de Maldonado, hecha por y para su gente.', i:'<path d="M2 15c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><path d="M2 20c2.5 0 2.5-2 5-2s2.5 2 5 2 2.5-2 5-2 2.5 2 5 2"/><circle cx="12" cy="7" r="3"/>'},
+    {c:'#e8963a', t:'En cualquier dispositivo', d:'Celular, tablet, notebook o computadora: funciona en todos los navegadores modernos.', i:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>'}
+  ];
+  $('cards').innerHTML = cards.map(k => `<article class="card"><div class="ic" style="background:${k.c}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${k.i}</svg></div><h3>${k.t}</h3><p>${k.d}</p></article>`).join('');
+
+  // ecualizador
+  $('eq').innerHTML = Array.from({length:18}, (_, i) => `<span style="animation-delay:${(-(i*137)%1000)/1000}s;animation-duration:${0.6 + (i*53%50)/100}s"></span>`).join('');
+  $('yr').textContent = new Date().getFullYear();
+
+  let playing = false, t0 = 0, tick = null, retries = 0;
+
+  function setUI(state, msg){
+    player.classList.toggle('on', state === 'playing');
+    player.classList.toggle('loading', state === 'loading');
+    $('ico').innerHTML = state === 'loading' ? LOAD : state === 'playing' ? STOP : PLAY;
+    $('toggle').setAttribute('aria-label', state === 'idle' || state === 'error' ? 'Escuchar en vivo' : 'Detener');
+    $('listen').disabled = state === 'playing' || state === 'loading';
+    $('stop').disabled = state === 'idle' || state === 'error';
+    $('ptag').textContent = state === 'playing' ? 'Al aire ahora' : 'Señal en vivo';
+    status.textContent = msg;
+  }
+
+  function fmt(s){ const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return (h ? h + ':' : '') + String(m).padStart(2,'0') + ':' + String(x).padStart(2,'0'); }
+  function startTimer(){ if (tick) return; t0 = Date.now(); tick = setInterval(() => $('timer').textContent = fmt(Math.floor((Date.now()-t0)/1000)), 1000); }
+  function stopTimer(){ clearInterval(tick); tick = null; $('timer').textContent = '00:00'; }
+
+  async function play(){
+    playing = true;
+    setUI('loading', 'Conectando con la señal…');
+    audio.src = STREAM + (STREAM.includes('?') ? '&' : '?') + 't=' + Date.now(); // siempre en vivo, sin caché
+    try { await audio.play(); }
+    catch(e){ if (playing) { playing = false; setUI('error', 'No se pudo iniciar la reproducción. Tocá Escuchar para reintentar.'); } }
+  }
+
+  function stop(){
+    playing = false; retries = 0;
+    audio.pause(); audio.removeAttribute('src'); audio.load(); // corta la descarga del stream
+    stopTimer();
+    setUI('idle', 'Transmisión detenida');
+  }
+
+  audio.addEventListener('playing', () => { retries = 0; setUI('playing', 'Sonando en vivo'); startTimer(); });
+  audio.addEventListener('waiting', () => { if (playing) setUI('loading', 'Cargando señal…'); });
+  audio.addEventListener('error', () => {
+    if (!playing) return;
+    if (retries < 3) { retries++; setUI('loading', 'Reconectando… (' + retries + '/3)'); setTimeout(() => playing && play(), 2000); }
+    else { playing = false; stopTimer(); setUI('error', 'La señal no está disponible en este momento. Probá de nuevo en unos minutos.'); }
+  });
+  audio.addEventListener('ended', () => { if (playing) play(); });
+
+  $('toggle').addEventListener('click', () => playing ? stop() : play());
+  $('listen').addEventListener('click', play);
+  $('stop').addEventListener('click', stop);
+
+  // volumen
+  const vol = $('volume');
+  let saved = 80; try { saved = +(localStorage.getItem('opr-vol') ?? 80); } catch(e){}
+  function setVol(v){ vol.value = v; audio.volume = v/100; vol.style.setProperty('--v', v + '%'); audio.muted = v == 0;
+    $('vico').innerHTML = v == 0 ? '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/>' : '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7' + (v > 50 ? 'M18.5 5.5a9 9 0 0 1 0 13' : '') + '"/>';
+    $('mute').setAttribute('aria-label', v == 0 ? 'Activar sonido' : 'Silenciar');
+    try { localStorage.setItem('opr-vol', v); } catch(e){} }
+  let before = saved || 80;
+  setVol(saved);
+  vol.addEventListener('input', () => setVol(+vol.value));
+  $('mute').addEventListener('click', () => { if (+vol.value > 0) { before = +vol.value; setVol(0); } else setVol(before || 80); });
+
+  // barra espaciadora para escuchar/detener
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|BUTTON|A|TEXTAREA/.test(e.target.tagName)) { e.preventDefault(); playing ? stop() : play(); } });
+
+  // controles del sistema (pantalla de bloqueo, auriculares)
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: 'En vivo', artist: 'Ocean Park Radio', album: 'Ocean Park · Maldonado, Uruguay' });
+    navigator.mediaSession.setActionHandler('play', play);
+    navigator.mediaSession.setActionHandler('pause', stop);
+    try { navigator.mediaSession.setActionHandler('stop', stop); } catch(e){}
+  }
+}
+</script>
 </body>
 </html>
+
